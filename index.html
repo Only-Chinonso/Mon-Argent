@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14171f">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="style.css">
+    <title>Mon Argent</title>
+  </head>
+  <body>
+  
+  <header>
+    <button type="button" id="themeBtn" aria-label="Changer de thème">🌙</button>
+    <h1>Mon Argent</h1>
+    <p>Suis ce que tu reçois et ce que tu dépenses</p>
+  </header>
+  
+  <!-- SOLDE - id: balanceCard, balance, totalIn, totalOut -->
+  <section id="balanceCard" class="card" aria-live="polite">
+    <span class="label">Il te reste</span>
+    <strong id="balance">0 FCFA</strong>
+    <div class="flow">
+      <span class="in">↓ Reçu : <b id="totalIn">0 FCFA</b></span>
+      <span class="out">↑ Dépensé : <b id="totalOut">0 FCFA</b></span>
+    </div>
+    <form id="lowForm">
+      <input id="lowInput" type="number" inputmode="decimal" min="0" step="any" placeholder="Alerte si moins de… (ex : 2000)" aria-label="Seuil d'alerte">
+      <button type="submit">🔔</button>
+    </form>
+  </section>
+  <div id="lowBanner" hidden></div>
+  <!-- DÉPENSES PAR PÉRIODE - id: spentToday, spentWeek, spentMonth -->
+  <section class="card">
+    <h2>Dépensé</h2>
+    <div class="stats">
+      <div class="stat">
+        <span class="statLabel">Aujourd'hui</span>
+        <strong id="spentToday">0 FCFA</strong>
+      </div>
+      <div class="stat">
+        <span class="statLabel">Cette semaine</span>
+        <strong id="spentWeek">0 FCFA</strong>
+      </div>
+      <div class="stat">
+        <span class="statLabel">Ce mois-ci</span>
+        <strong id="spentMonth">0 FCFA</strong>
+      </div>
+    </div>
+    <div id="paymentStats"></div>
+  </section>
+  
+  <!-- DÉPENSES PAR CATÉGORIE -->
+  <div id="monthNav">
+    <button type="button" id="prevMonth" aria-label="Mois précédent">‹</button>
+    <strong id="monthLabel">Ce mois-ci</strong>
+    <button type="button" id="nextMonth" aria-label="Mois suivant">›</button>
+  </div>
+  <section class="card">
+    <h2>📊 Par catégorie</h2>
+    <select id="breakdownPeriod" aria-label="Période">
+      <option value="month">Ce mois-ci</option>
+      <option value="week">Cette semaine</option>
+      <option value="today">Aujourd'hui</option>
+      <option value="all">Tout</option>
+    </select>
+    <div id="breakdown"></div>
+  </section>
+  <!-- BUDGET DU MOIS -->
+  <section class="card" id="budgetCard">
+    <h2>🎯 Budget du mois</h2>
+    
+    <form id="budgetForm">
+      <input id="budgetInput" type="number" inputmode="decimal" min="0" step="any" placeholder="Ex : 30000" aria-label="Budget du mois">
+      <button type="submit" class="primary">Définir</button>
+    </form>
+  
+    <div id="budgetInfo" hidden>
+      <div class="budgetTop">
+        <span id="budgetText"></span>
+        <strong id="budgetPercent"></strong>
+      </div>
+      <div class="budgetBarBg"><div id="budgetBar" class="budgetBar"></div></div>
+      <p id="budgetLeft" class="budgetLine"></p>
+      <p id="budgetPerDay" class="hint"></p>
+    </div>
+  
+    <p class="hint">Pour retirer le budget, vide le champ et appuie sur Définir.</p>
+  </section>
+  <section class="card" id="dailyCard">
+    <h2>🔥 Limite par jour</h2>
+  
+    <form id="dailyForm">
+      <input id="dailyInput" type="number" inputmode="decimal" min="0" step="any" placeholder="Ex : 5000" aria-label="Limite par jour">
+      <button type="submit" class="primary">Définir</button>
+    </form>
+  
+    <div id="dailyInfo" hidden>
+      <div class="budgetTop">
+        <span id="dailyText"></span>
+        <strong id="dailyPercent"></strong>
+      </div>
+      <div class="budgetBarBg"><div id="dailyBar" class="budgetBar"></div></div>
+      <p id="dailyStreak" class="budgetLine"></p>
+    </div>
+  
+    <p class="hint">Pour retirer la limite, vide le champ et appuie sur Définir.</p>
+  </section>
+  <section class="card" id="catBudgetCard">
+    <h2>🏷️ Budgets par catégorie</h2>
+  
+    <form id="catBudgetForm">
+      <select id="catBudgetCategory" aria-label="Catégorie">
+        <option value="transport">🚕 Taxi / Transport</option>
+        <option value="food">🍔 Food</option>
+        <option value="internet">📱 Credit / Internet</option>
+        <option value="sortie">🎉 Sortie</option>
+        <option value="epargne">🐷 Épargne</option>
+        <option value="autre">📦 Autre</option>
+      </select>
+      <input id="catBudgetAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="Limite (ex : 10000)" aria-label="Limite du mois">
+      <button type="submit" class="primary">Définir</button>
+    </form>
+  
+    <div id="catBudgetList"></div>
+  </section>
+  <!-- OBJECTIF D'ÉPARGNE -->
+  <section class="card" id="goalCard">
+    <h2>🐷 Objectifs d'épargne</h2>
+  
+    <form id="goalForm">
+      <input id="goalName" type="text" maxlength="25" placeholder="Ex : Téléphone" aria-label="Nom de l'objectif" autocomplete="off">
+      <input id="goalTarget" type="number" inputmode="decimal" min="0" step="any" placeholder="Ex : 50000" aria-label="Montant visé">
+      <button type="submit" id="goalSubmitBtn" class="primary">+ Ajouter</button>
+      <button type="button" id="goalCancelBtn" hidden>Annuler</button>
+    </form>
+  
+    <div id="goalList"></div>
+  </section>
+  
+  <section class="card" id="recurCard">
+    <h2>🔁 Dépenses récurrentes</h2>
+  
+    <form id="recurForm">
+      <select id="recurType" aria-label="Type">
+        <option value="expense">💸 Dépense</option>
+        <option value="income">💰 Revenu</option>
+      </select>
+      <input id="recurAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="Montant (ex : 500)" aria-label="Montant">
+      <select id="recurCategory" aria-label="Catégorie">
+        <option value="transport">🚕 Taxi / Transport</option>
+        <option value="food">🍔 Food</option>
+        <option value="internet">📱 Credit / Internet</option>
+        <option value="sortie">🎉 Sortie</option>
+        <option value="autre">📦 Autre</option>
+      </select>
+      <select id="recurCategoryIncome" aria-label="Catégorie du revenu" hidden>
+        <option value="pocket">👛 Argent de poche</option>
+        <option value="job">🛠️ Petit job</option>
+        <option value="autre">📦 Autre</option>
+      </select> 
+      <select id="recurPayment" aria-label="Payé avec">
+        <option value="orange">🟠 Orange Money</option>
+        <option value="airtel">🔴 Airtel Money</option>
+        <option value="moov">🔵 Moov Money</option>
+        <option value="cash">💵 Espèces</option>
+        <option value="card">💳 Carte / Virement</option>
+        <option value="autre">📦 Autre</option>
+      </select>
+      <select id="recurFreq" aria-label="Fréquence">
+        <option value="daily">Chaque jour</option>
+        <option value="weekly">Chaque semaine</option>
+        <option value="monthly">Chaque mois</option>
+      </select>
+      <div id="recurDays">
+        <label class="dayChip"><input type="checkbox" value="1" checked><span>Lun</span></label>
+        <label class="dayChip"><input type="checkbox" value="2" checked><span>Mar</span></label>
+        <label class="dayChip"><input type="checkbox" value="3" checked><span>Mer</span></label>
+        <label class="dayChip"><input type="checkbox" value="4" checked><span>Jeu</span></label>
+        <label class="dayChip"><input type="checkbox" value="5" checked><span>Ven</span></label>
+        <label class="dayChip"><input type="checkbox" value="6"><span>Sam</span></label>
+        <label class="dayChip"><input type="checkbox" value="0"><span>Dim</span></label>
+      </div>
+      <input id="recurNote" type="text" maxlength="40" placeholder="Note (optionnel)" aria-label="Note" autocomplete="off">
+      <button type="submit" class="primary">+ Ajouter</button>
+    </form>
+  
+    <div id="recurList"></div>
+  </section>
+  
+  <section class="card" id="debtCard">
+    <h2>🤝 Dettes</h2>
+  
+    <div id="debtSummary" class="debtSummary"></div>
+  
+    <form id="debtForm">
+      <select id="debtDir" aria-label="Type de dette">
+        <option value="owedToMe">Il / elle me doit</option>
+        <option value="iOwe">Je lui dois</option>
+      </select>
+      <input id="debtWho" type="text" maxlength="25" placeholder="Nom (ex : Kevin)" aria-label="Nom" autocomplete="off">
+      <input id="debtAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="Montant (ex : 2000)" aria-label="Montant">
+      <input id="debtNote" type="text" maxlength="40" placeholder="Note (optionnel)" aria-label="Note" autocomplete="off">
+      <button type="submit" class="primary">+ Ajouter</button>
+    </form>
+  
+    <div id="debtList"></div>
+  </section>
+  
+  <!-- AJOUTER UNE OPÉRATION - id: addForm, typeExpense, typeIncome, amount, categoryExpense, categoryIncome, note, date -->
+  <section class="card">
+    <h2>Ajouter</h2>
+  
+    <form id="addForm">
+      <input type="radio" id="typeExpense" name="type" value="expense" checked>
+      <input type="radio" id="typeIncome" name="type" value="income">
+  
+      <div class="typeSwitch">
+        <label for="typeExpense">💸 Dépense</label>
+        <label for="typeIncome">💰 Revenu</label>
+      </div>
+  
+      <div class="field">
+        <label for="amount">Montant (FCFA)</label>
+        <input id="amount" name="amount" type="number" inputmode="decimal" min="0" step="any" placeholder="Ex : 1500">
+      </div>
+  
+      <div class="field expenseOnly">
+        <label for="categoryExpense">Catégorie</label>
+        <select id="categoryExpense" name="categoryExpense">
+          <option value="transport">🚕 Taxi / Transport</option>
+          <option value="food">🍔 Food</option>
+          <option value="internet">📱 Credit / Internet</option>
+          <option value="sortie">🎉 Sortie</option>
+          <option value="autre">📦 Autre</option>
+        </select>
+      </div>
+  
+      <div class="field incomeOnly">
+        <label for="categoryIncome">Catégorie</label>
+        <select id="categoryIncome" name="categoryIncome">
+          <option value="pocket">👛 Argent de poche</option>
+          <option value="job">🛠️ Petit job</option>
+          <option value="autre">📦 Autre</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="payment">Payé avec</label>
+        <select id="payment" name="payment">
+          <option value="orange">🟠 Orange Money</option>
+          <option value="airtel">🔴 Airtel Money</option>
+          <option value="moov">🔵 Moov Money</option>
+          <option value="cash">💵 Espèces</option>
+          <option value="card">💳 Carte / Virement</option>
+          <option value="autre">📦 Autre</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="note">Note (optionnel)</label>
+        <input id="note" name="note" type="text" maxlength="40" placeholder="Ex : Taxi pour le lycée" autocomplete="off">
+      </div>
+  
+      <div class="field">
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date">
+      </div>
+  
+      <button type="submit" id="submitBtn" class="primary submit">+ Ajouter</button>
+      <button type="button" id="cancelEditBtn" hidden>Annuler</button>
+    </form>
+  </section>
+  
+  <section class="card" id="quickCard">
+    <div class="cardHead">
+      <h2>⚡ Ajout rapide</h2>
+      <button type="button" id="quickEditBtn">Modifier</button>
+    </div>
+  
+    <div id="quickList"></div>
+  
+    <form id="quickForm" hidden>
+      <select id="quickType" aria-label="Type">
+        <option value="expense">💸 Dépense</option>
+        <option value="income">💰 Revenu</option>
+      </select>
+      <select id="quickCategory" aria-label="Catégorie">
+        <option value="transport">🚕 Taxi / Transport</option>
+        <option value="food">🍔 Food</option>
+        <option value="internet">📱 Credit / Internet</option>
+        <option value="sortie">🎉 Sortie</option>
+        <option value="autre">📦 Autre</option>
+      </select>
+      <select id="quickCategoryIncome" aria-label="Catégorie du revenu" hidden>
+        <option value="pocket">👛 Argent de poche</option>
+        <option value="job">🛠️ Petit job</option>
+        <option value="autre">📦 Autre</option>
+      </select>
+      <select id="quickPayment" aria-label="Payé avec">
+        <option value="orange">🟠 Orange Money</option>
+        <option value="airtel">🔴 Airtel Money</option>
+        <option value="moov">🔵 Moov Money</option>
+        <option value="cash">💵 Espèces</option>
+        <option value="card">💳 Carte / Virement</option>
+        <option value="autre">📦 Autre</option>
+      </select>
+      <input id="quickAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="Montant (ex : 500)" aria-label="Montant">
+      <input id="quickNote" type="text" maxlength="40" placeholder="Note (optionnel)" aria-label="Note" autocomplete="off">
+      <button type="submit" class="primary">+ Créer le bouton</button>
+    </form>
+  </section>
+  <!-- HISTORIQUE - id: history -->
+  <section class="card">
+    <div class="cardHead">
+    <h2>Historique</h2>
+    <div class="tools">
+      <select id="filterSelect" aria-label="Filtrer l'historique">
+          <option value="all">Tout</option>
+          <option value="expense">💸 Dépenses</option>
+          <option value="income">💰 Revenus</option>
+          <option value="payment-orange">🟠 Orange Money</option>
+          <option value="payment-airtel">🔴 Airtel Money</option>
+          <option value="payment-moov">🔵 Moov Money</option>
+          <option value="payment-cash">💵 Espèces</option>
+          <option value="payment-card">💳 Carte / Virement</option>
+          <option value="payment-autre">📦 Payé en Autre</option>
+          <option value="transport">🚕 Transport</option>
+          <option value="food">🍔 Food</option>
+          <option value="internet">📱 Internet</option>
+          <option value="sortie">🎉 Sortie</option>
+          <option value="pocket">👛 Argent de poche</option>
+          <option value="job">🛠️ Petit job</option>
+          <option value="epargne">🐷 Épargne</option>
+          <option value="autre">📦 Autre</option>
+        </select>
+        <select id="sortSelect" aria-label="Trier l'historique">
+          <option value="added">Dernier ajouté</option>
+          <option value="dateDesc">Récent → ancien</option>
+          <option value="dateAsc">Ancien → récent</option>
+          <option value="amountDesc">Grand → petit</option>
+          <option value="amountAsc">Petit → grand</option>
+        </select>
+    </div>
+    </div>
+    <input id="searchInput" type="search" placeholder="🔍 Rechercher (ex : taxi)" aria-label="Rechercher dans l'historique" autocomplete="off">
+    <ul id="history">
+    </ul>
+    <p id="empty">Aucune opération pour l'instant</p>
+  </section>
+  
+  <!-- ACTIONS DU BAS - id: clearAllBtn -->
+  <div id="actions">
+    <button type="button" id="exportBtn" class="primary">⬇️ Exporter CSV</button>
+    <button type="button" id="clearAllBtn" class="danger">Tout supprimer</button>
+  </div>
+  
+  <div id="undoBar" hidden>
+    <span id="undoText">Transaction supprimée</span>
+    <button type="button" id="undoBtn">Annuler</button>
+  </div>
+  <div id="toast"></div>
+  <script src="script.js"></script>
+  <script>
+    // PWA - register service worker
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+  </body>
+  <noscript><p style="padding:16px">Active JavaScript pour utiliser Mon Argent.</p></noscript>
+</html>

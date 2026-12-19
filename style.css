@@ -1,0 +1,481 @@
+/* ---------- Thèmes ---------- */
+:root{
+  --bg:#f5f6fa; --panel:#ffffff; --control:#f0f2f8;
+  --border:#e1e4ee; --text:#1f2430; --muted:#667085;
+  --blue:#4f46e5; --green:#16a34a; --red:#dc2626;
+  --in:#15803d; --out:#dc2626;
+  --grad-top:#eef2ff; --h:44px;
+  color-scheme:light;
+}
+
+/* Suit le réglage du téléphone */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171f; --panel:#1e2230; --control:#2a3045;
+    --border:#363d57; --text:#eceefa; --muted:#9aa2c4;
+    --blue:#6366f1; --in:#4ade80; --out:#f87171;
+    --grad-top:#2b3158;
+    color-scheme:dark;
+  }
+}
+
+/* Pour un futur bouton thème (JavaScript) */
+:root[data-theme="dark"]{
+  --bg:#14171f; --panel:#1e2230; --control:#2a3045;
+  --border:#363d57; --text:#eceefa; --muted:#9aa2c4;
+  --blue:#6366f1; --in:#4ade80; --out:#f87171;
+  --grad-top:#2b3158;
+  color-scheme:dark;
+}
+header{position:relative}
+
+/* No highlight / no selection on long-press */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body,
+.item,
+.item .info,
+.item .info strong,
+.item .info small,
+button,
+label {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#themeBtn{
+  position:absolute; top:0; right:0;
+  width:40px; height:40px; padding:0;
+  font-size:18px;
+}
+/* ---------- Base ---------- */
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  display:flex; flex-direction:column; align-items:center;
+  padding:16px 12px 30px; gap:12px; min-height:100dvh;
+}
+
+header{text-align:center;width:100%;max-width:600px}
+header h1{font-size:26px}
+header p{color:var(--muted);font-size:13px;margin-top:2px}
+
+.card,#actions{width:100%;max-width:600px}
+.card{
+  background:var(--panel); border:1px solid var(--border);
+  border-radius:14px; padding:14px;
+}
+.card h2{font-size:16px;margin-bottom:10px}
+
+/* ---------- Champs et boutons ---------- */
+input,select,button{
+  height:var(--h); border-radius:10px; border:1px solid var(--border);
+  background:var(--control); color:var(--text); font:inherit;
+}
+/* 16px évite le zoom automatique sur iPhone */
+input,select{padding:0 12px;font-size:16px;min-width:0;width:100%}
+button{padding:0 14px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+button:hover{filter:brightness(1.1)}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}
+
+.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.danger{background:var(--red);border-color:var(--red);color:#fff}
+
+/* ---------- Solde ---------- */
+#balanceCard{
+  text-align:center; padding:20px;
+  background:linear-gradient(160deg,var(--grad-top),var(--panel));
+}
+#balanceCard .label{display:block;color:var(--muted);font-size:13px}
+#balance{display:block;font-size:38px;line-height:1.3;margin:4px 0 10px}
+.flow{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.flow .in{color:var(--in)}
+.flow .out{color:var(--out)}
+.flow b{font-weight:700}
+
+/* ---------- Dépensé par période ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{
+  background:var(--control); border:1px solid var(--border);
+  border-radius:12px; padding:10px 6px; text-align:center;
+}
+.statLabel{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}
+.stat strong{font-size:14px;overflow-wrap:anywhere}
+
+#paymentStats{
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.payRow{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  background: var(--control);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.payRow span{
+  color: var(--muted);
+}
+
+.payRow strong{
+  white-space: nowrap;
+}
+
+.hint{
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+/* ---------- Formulaire ---------- */
+#addForm{position:relative}
+
+/* Boutons radio cachés (on clique sur les labels) */
+#addForm input[type="radio"]{
+  position:absolute; opacity:0; pointer-events:none;
+  width:1px; height:1px;
+}
+
+.typeSwitch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.typeSwitch label{
+  display:flex; align-items:center; justify-content:center;
+  height:var(--h); border-radius:10px;
+  background:var(--control); border:1px solid var(--border);
+  font-weight:600; font-size:14px; cursor:pointer;
+}
+
+/* Bouton actif */
+#typeExpense:checked ~ .typeSwitch label[for="typeExpense"]{
+  background:var(--red); border-color:var(--red); color:#fff;
+}
+#typeIncome:checked ~ .typeSwitch label[for="typeIncome"]{
+  background:var(--green); border-color:var(--green); color:#fff;
+}
+#typeExpense:focus-visible ~ .typeSwitch label[for="typeExpense"],
+#typeIncome:focus-visible ~ .typeSwitch label[for="typeIncome"]{
+  outline:2px solid #93c5fd; outline-offset:2px;
+}
+
+.field{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.field label{color:var(--muted);font-size:12px}
+#amount{font-size:20px;font-weight:700}
+
+/* Affiche la bonne liste de catégories */
+.incomeOnly{display:none}
+#typeIncome:checked ~ .expenseOnly{display:none}
+#typeIncome:checked ~ .incomeOnly{display:flex}
+
+.submit{width:100%;margin-top:16px}
+#typeIncome:checked ~ .submit{background:var(--green);border-color:var(--green)}
+
+/* ---------- Dépenses par catégorie ---------- */
+#monthNav{
+  width:100%; max-width:600px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+#monthNav strong{font-size:16px}
+#monthNav button{width:var(--h);padding:0;font-size:20px}
+#breakdownPeriod{margin-bottom:14px}
+
+.catRow{margin-bottom:12px}
+.catTop{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}
+.catTop small{color:var(--muted);margin-left:4px}
+.catTop .catAmount{font-weight:700;white-space:nowrap}
+
+.catBarBg{height:12px;background:var(--control);border-radius:10px;overflow:hidden}
+.catBar{height:100%;border-radius:10px;transition:width .4s}
+
+.cat-transport{background:#f59e0b}
+.cat-food{background:#16a34a}
+.cat-internet{background:#2563eb}
+.cat-sortie{background:#7c3aed}
+.cat-autre{background:#6b7280}
+.cat-epargne{background:#ec4899}
+
+#catBudgetForm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#catBudgetForm button{grid-column:1 / -1}
+.catBudgetItem{margin-top:14px}
+.catBudgetItem .budgetTop{align-items:center}
+.catBudgetItem .budgetTop span{flex:1}
+.catBudgetItem .budgetLine{margin-top:8px}
+#searchInput{
+  height:36px;
+  font-size:14px;
+  margin-bottom:12px;
+}
+#breakdown #empty{margin-top:0}
+/* ---------- Budget du mois ---------- */
+#budgetForm{display:flex;gap:8px}
+#budgetForm input{flex:1}
+
+#budgetInfo{margin-top:14px}
+#budgetInfo[hidden]{display:none}
+
+.budgetTop{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:6px}
+.budgetTop span{color:var(--muted)}
+
+.budgetBarBg{height:16px;background:var(--control);border-radius:10px;overflow:hidden}
+.budgetBar{height:100%;border-radius:10px;transition:width .4s,background .4s}
+.budgetBar.ok{background:var(--green)}
+.budgetBar.warn{background:#f59e0b}
+.budgetBar.over{background:var(--red)}
+
+.budgetLine{font-weight:700;font-size:14px;margin-top:10px}
+.budgetLine.over{color:var(--out)}
+
+#goalForm{display:grid;grid-template-columns:1fr auto;gap:8px}
+#goalName{grid-column:1 / -1}
+
+.goalItem{margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.goalAddForm{display:flex;gap:8px;margin-top:12px}
+.goalAddForm input{flex:1}
+.goalActions{display:flex;gap:8px;margin-top:10px}
+.goalActions button{flex:1}
+#goalCancelBtn{grid-column:1 / -1}
+#goalCancelBtn[hidden]{display:none}
+/* ---------- Historique ---------- */
+#history{list-style:none;display:flex;flex-direction:column;gap:8px}
+
+.item{
+  display:flex; align-items:center; gap:10px;
+  background:var(--control); border:1px solid var(--border);
+  border-radius:12px; padding:10px;
+}
+.item .icon{font-size:22px;width:32px;text-align:center; flex-shrink:0}
+.item .info{flex:1; min-width:0; cursor:pointer}
+.item .info strong{
+  display:block; font-size:14px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.item .info small{
+  display:block;
+  line-height:1.4;
+  font-size:0.85rem;
+  opacity:0.7;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.item .amount{
+  font-weight:700;
+  font-size:14px;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.item.expense .amount{color:var(--out)}
+.item.income .amount{color:var(--in)}
+.item .deleteBtn{
+  flex-shrink:0;
+}
+.item.editing{border-color:var(--blue)}
+
+.deleteBtn{
+  width:32px;height:32px;padding:0;border:none;
+  background:transparent;color:var(--muted);font-size:16px;
+}
+#cancelEditBtn{width:100%;margin-top:8px}
+#recurType{grid-column:1 / -1}
+#recurForm select[hidden]{display:none}
+#recurForm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#recurForm input[type="text"],#recurForm button{grid-column:1 / -1}
+.recurItem{
+  display:flex;align-items:center;gap:8px;margin-top:10px;
+  background:var(--control);border:1px solid var(--border);
+  border-radius:12px;padding:10px;font-size:14px;
+}
+.recurItem span{flex:1;min-width:0}
+.recurItem small{display:block;color:var(--muted);font-size:12px}
+
+#recurDays{grid-column:1 / -1;display:flex;gap:6px}
+#recurDays[hidden]{display:none}
+.dayChip{flex:1;position:relative}
+.dayChip input{position:absolute;opacity:0;width:1px;height:1px}
+.dayChip span{
+  display:flex;align-items:center;justify-content:center;
+  height:36px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;
+  background:var(--control);border:1px solid var(--border);
+}
+.dayChip input:checked + span{background:var(--blue);border-color:var(--blue);color:#fff}
+.dayChip input:focus-visible + span{outline:2px solid #93c5fd;outline-offset:2px}
+.cardHead{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:12px;
+}
+.cardHead h2{margin:0}
+
+.cardHead .tools{display:flex;gap:6px;flex:none}
+.cardHead .tools select{
+  flex:none;
+  width:84px;
+  height:32px;
+  font-size:13px;
+  padding:0 6px;
+}
+#dailyForm{display:flex;gap:8px}
+#dailyForm input{flex:1}
+#dailyInfo{margin-top:14px}
+#dailyInfo[hidden]{display:none}
+#lowForm{display:flex;gap:8px;margin-top:12px;text-align:left}
+#lowForm input{flex:1;height:36px;font-size:14px}
+#lowForm button{width:44px;padding:0;height:36px}
+
+#lowBanner{
+  width:100%;max-width:600px;
+  padding:12px 14px;border-radius:12px;
+  background:var(--out);color:#fff;
+  font-weight:700;font-size:14px;text-align:center;
+}
+#lowBanner[hidden]{display:none}
+#quickList{display:flex;flex-wrap:wrap;gap:8px}
+#quickList #empty{width:100%;margin-top:0}
+.quickBtn{height:40px}
+.quickBtn.deleting{border-color:var(--red);color:var(--out)}
+.quickBtn.income span{color:var(--in)}
+.quickBtn.expense span{color:var(--out)}
+#quickEditBtn{height:32px;font-size:13px}
+
+#quickForm{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+#quickForm[hidden]{display:none}
+
+#quickForm select,
+#quickForm input{
+  width: 100%;
+  height: 44px;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#quickForm button{
+  width: 100%;
+  margin-top: 2px;
+}
+/* Le message vide disparaît s'il y a au moins une opération */
+#empty{color:var(--muted);font-size:12px;text-align:center;margin-top:10px}
+#history:has(li) + #empty{display:none}
+
+.debtSummary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.debtSummary div{
+  background:var(--control);border:1px solid var(--border);
+  border-radius:12px;padding:10px 6px;text-align:center;font-size:12px;color:var(--muted);
+}
+.debtSummary strong{display:block;font-size:14px;margin-top:4px}
+.debtSummary .in strong{color:var(--in)}
+.debtSummary .out strong{color:var(--out)}
+
+#debtForm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#debtForm select,#debtForm input[type="text"]:last-of-type,#debtForm button{grid-column:1 / -1}
+
+.debtItem{
+  display:flex;align-items:center;gap:8px;margin-top:10px;
+  background:var(--control);border:1px solid var(--border);
+  border-radius:12px;padding:8px 10px;font-size:14px;
+}
+.debtItem .debtInfo{flex:1;min-width:0}
+.debtItem .debtInfo strong{
+  display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.debtItem small{
+  display:block;color:var(--muted);font-size:12px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.debtItem .debtAmt{font-weight:700;white-space:nowrap}
+.debtItem .payBtn{height:32px;width:36px;padding:0;font-size:16px;color:var(--in)}
+.debtItem .deleteBtn{flex:none}
+.debtItem.owedToMe .debtAmt{color:var(--in)}
+.debtItem.iOwe .debtAmt{color:var(--out)}
+.debtItem.paid{opacity:.55}
+.debtItem.paid .debtInfo strong{text-decoration:line-through}
+
+/* ---------- Actions ---------- */
+#actions{display:flex;gap:8px}
+#actions button{flex:1}
+
+#toast{
+  position:fixed; left:50%; bottom:20px; transform:translateX(-50%) translateY(20px);
+  padding:10px 16px; border-radius:999px;
+  font-size:14px; opacity:0; pointer-events:none; transition:.25s; z-index:99;
+  white-space:nowrap; max-width:90vw; overflow:hidden; text-overflow:ellipsis;
+  /* Follows your theme */
+  background:var(--panel);
+  color:var(--text);
+  border:1px solid var(--border);
+  box-shadow:0 8px 24px rgba(0,0,0,.15);
+}
+#toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* If your app uses body.dark or data-theme="dark" */
+body.dark #toast,
+[data-theme="dark"] #toast{
+  background:#1e1e1e;
+  color:#fff;
+  border-color:rgba(255,255,255,.15);
+}
+#undoBar{
+  position:fixed; left:12px; right:12px; bottom:16px;
+  max-width:560px; margin:0 auto;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:8px 8px 8px 16px;
+  background:var(--panel); color:var(--text);
+  border:1px solid var(--border);
+  border-radius:12px; font-size:14px;
+  box-shadow:0 4px 16px rgba(0,0,0,.25);
+}
+#undoBar[hidden]{display:none}
+#undoBar button{
+  height:36px;
+  background:transparent;
+  border:none;
+  color:var(--blue);
+  font-weight:700;
+}
+
+@media (max-width:380px){
+  .stats{grid-template-columns:1fr}
+}
+
+#balance.income{color:var(--in)}
+#balance.expense{color:var(--out)}
+
+input::placeholder {font-size: 90%;}
+select {font-size: 90%;}
+
+.goalAddForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.goalAddForm input {
+  flex: 1 1 110px;
+  min-width: 0;
+}
+
+.goalAddForm .goalPay {
+  flex: 1 1 130px;
+  min-width: 0;
+  padding: 10px;
+}
+.goalAddForm button {flex: 1 1 auto;}
