@@ -2,7 +2,7 @@
 
 Suis ton argent en FCFA — dépenses, épargne, dettes.
 
-**Essayer l'app : https://only-chinonso.github.io/mon-argent/**
+**Essayer l'app : https://only-chinonso.github.io/Mon-Argent/**
 
 ## Fonctionnalités
 
